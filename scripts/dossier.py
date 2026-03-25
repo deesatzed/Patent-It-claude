@@ -31,6 +31,7 @@ DOSSIER_FILE = DOSSIER_DIR / "dossier.json"
 KEY_ALIASES = {
     "title": "invention_title",
     "entity": "entity_status",
+    "viability": "contrarian_viability",
 }
 
 EMPTY_DOSSIER: dict[str, Any] = {
@@ -64,7 +65,10 @@ EMPTY_DOSSIER: dict[str, Any] = {
         "optional": []
     },
     "support_matrix": {},            # {concept: {described, example, breadth_ok, enablement_risk}}
-    "prior_art": [],                 # [{title, number, date, teaches, delta}]
+    "prior_art": [],                 # [{title, number, date, teaches, delta, threat, type, url}]
+    "contrarian_viability": None,    # STRONG | VIABLE_WITH_WORK | WEAK | DO_NOT_FILE
+    "contrarian_findings": [],       # [{dimension, severity, criticism, mitigation, post_mitigation}]
+    "expansion_ideas": [],           # [{title, method, relationship, worthiness, priority, description}]
     "phase_status": {
         "0_intake": "not_started",
         "1_interview": "not_started",
@@ -233,6 +237,39 @@ def cmd_status():
         if len(oq) > 5:
             print(f"   ... and {len(oq)-5} more")
 
+    # Prior art references
+    prior_art = d.get("prior_art", [])
+    if prior_art:
+        print(f"\n🔍 Prior Art ({len(prior_art)} references):")
+        for pa in prior_art:
+            if isinstance(pa, dict):
+                pa_title = pa.get("title", "?")
+                threat = pa.get("threat", "?")
+                threat_icon = {"High": "🔴", "Medium": "🟡", "Low": "🟢"}.get(threat, "⬜")
+                print(f"   {threat_icon} {pa_title} (threat: {threat})")
+            else:
+                print(f"   • {pa}")
+
+    # Contrarian viability
+    viability = d.get("contrarian_viability")
+    if viability:
+        viability_icons = {"STRONG": "✅", "VIABLE_WITH_WORK": "🟡", "WEAK": "🔴", "DO_NOT_FILE": "❌"}
+        icon = viability_icons.get(viability, "❓")
+        print(f"\n⚔️  Contrarian Viability: {icon} {viability}")
+        findings = d.get("contrarian_findings", [])
+        if findings:
+            for cf in findings[:5]:
+                if isinstance(cf, dict):
+                    dim = cf.get("dimension", "?")
+                    sev = cf.get("severity", "?")
+                    print(f"   • {dim}: {sev}")
+
+    # Expansion portfolio
+    expansion = d.get("expansion_ideas", [])
+    if expansion:
+        strong = sum(1 for e in expansion if isinstance(e, dict) and e.get("worthiness") in ("STRONG", "STRONG CANDIDATE"))
+        print(f"\n💡 Expansion Portfolio: {len(expansion)} ideas, {strong} strong candidates")
+
     # Filing checklist summary
     checklist = d.get("filing_checklist", {})
     done = sum(1 for v in checklist.values() if v)
@@ -383,6 +420,20 @@ def cmd_validate():
         if not done:
             warnings.append(f"Filing checklist item not complete: {item}")
 
+    # Prior art phase consistency
+    phase_status = d.get("phase_status", {})
+    if phase_status.get("4_prior_art") == "complete" and not d.get("prior_art"):
+        warnings.append("Phase 4 marked complete but no prior art references recorded")
+
+    # Contrarian findings
+    viability = d.get("contrarian_viability")
+    if viability in ("WEAK", "DO_NOT_FILE"):
+        issues.append(f"Contrarian viability rated {viability} — review mitigations before filing")
+    contrarian_findings = d.get("contrarian_findings", [])
+    for cf in contrarian_findings:
+        if isinstance(cf, dict) and cf.get("severity") == "fatal":
+            issues.append(f"Fatal contrarian finding: {cf.get('dimension', '?')} — {cf.get('criticism', '?')[:80]}")
+
     # Red team
     critical_issues = d.get("red_team_issues", {}).get("critical", [])
     if critical_issues:
@@ -438,9 +489,26 @@ def cmd_export():
     section("Variations", d.get("variations", []))
     section("Inventors", d.get("inventors", []))
     section("Public Disclosures", d.get("public_disclosures", []))
+    section("Prior Art", d.get("prior_art", []))
     section("Attorney Flags", d.get("attorney_flags", []))
     section("Open Questions", d.get("open_questions", []))
     section("Deadlines", d.get("deadlines", {}))
+
+    # Contrarian analysis
+    viability = d.get("contrarian_viability")
+    contrarian_findings = d.get("contrarian_findings", [])
+    if viability or contrarian_findings:
+        lines.append(f"\n## Contrarian Analysis\n")
+        if viability:
+            lines.append(f"**Overall Viability:** {viability}\n")
+        for cf in contrarian_findings:
+            if isinstance(cf, dict):
+                lines.append(f"- **{cf.get('dimension', '?')}** ({cf.get('severity', '?')}): {cf.get('criticism', '?')}")
+            else:
+                lines.append(f"- {cf}")
+
+    # Expansion portfolio
+    section("Expansion Portfolio", d.get("expansion_ideas", []))
 
     rt = d.get("red_team_issues", {})
     if any(rt.values()):

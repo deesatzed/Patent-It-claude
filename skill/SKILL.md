@@ -51,6 +51,8 @@ glossary{}               risks[]                  open_questions[]
 public_disclosures[]     employer_info            entity_status
 filing_checklist{}       deadlines{}              phase_status{}
 attorney_flags[]         red_team_issues{}        support_matrix{}
+prior_art[]              contrarian_viability     contrarian_findings[]
+expansion_ideas[]
 ```
 
 ---
@@ -282,8 +284,11 @@ Attorney escalation memo must include:
 | Command | Purpose |
 |---------|---------|
 | `/patent:start` | Begin Phase 0 intake for a new invention |
+| `/patent:priorart` | Run Phase 4 prior art search + comparison matrix |
 | `/patent:draft` | Run Phase 5 provisional drafting |
 | `/patent:review` | Run Phase 7+8 enablement + red-team review |
+| `/patent:contrarian` | Devil's advocate viability analysis (101/102/103/112 + commercial) |
+| `/patent:expand` | Systematic idea expansion + patent portfolio planning |
 | `/patent:check` | Run Phase 9+10 USPTO packet check + final checklist |
 | `/patent:forms` | Generate filled USPTO SB/16 cover sheet PDF |
 | `/patent:upload` | Patent Center filing walkthrough |
@@ -307,7 +312,9 @@ patent_dossier/
 ├── 10_red_team_review.md
 ├── 11_filing_packet_checklist.md
 ├── 12_attorney_escalation_memo.md
-└── 13_final_checklist.md
+├── 13_final_checklist.md
+├── 14_contrarian_analysis.md      ← devil's advocate viability report
+└── 15_expansion_portfolio.md      ← adjacent patentable ideas
 ```
 
 ---

@@ -8,12 +8,15 @@ A provisional patent filing assistant for [Claude Code](https://claude.ai/code).
 Patent-It-claude/
   skill/SKILL.md                   # AI behavior specification (10-phase patent workflow)
   commands/patent/                 # Slash commands for Claude Code
-    start.md                       # /patent:start  - Phase 0 intake
-    draft.md                       # /patent:draft  - Phase 5 specification drafting
-    review.md                      # /patent:review - Phases 7-8 enablement + red team
-    check.md                       # /patent:check  - Phases 9-10 filing packet
-    forms.md                       # /patent:forms  - USPTO SB/16 cover sheet
-    upload.md                      # /patent:upload - Patent Center filing guide
+    start.md                       # /patent:start      - Phase 0 intake
+    priorart.md                    # /patent:priorart   - Phase 4 prior art search
+    draft.md                       # /patent:draft      - Phase 5 specification drafting
+    review.md                      # /patent:review     - Phases 7-8 enablement + red team
+    contrarian.md                  # /patent:contrarian - Devil's advocate viability analysis
+    expand.md                      # /patent:expand     - Idea expansion + portfolio planning
+    check.md                       # /patent:check      - Phases 9-10 filing packet
+    forms.md                       # /patent:forms      - USPTO SB/16 cover sheet
+    upload.md                      # /patent:upload     - Patent Center filing guide
   scripts/
     dossier.py                     # Dossier state engine (JSON-based workflow tracker)
     format_spec.py                 # Markdown-to-PDF formatter (USPTO-compliant)
@@ -55,8 +58,11 @@ python scripts/dossier.py init
 | Command | Phase | Description |
 |---------|-------|-------------|
 | `/patent:start` | 0 | Intake -- entity status, inventors, disclosures |
+| `/patent:priorart` | 4 | Prior art search + comparison matrix |
 | `/patent:draft` | 5 | Write the provisional specification |
 | `/patent:review` | 7-8 | Enablement review + red-team attack |
+| `/patent:contrarian` | Any | Devil's advocate patent viability analysis |
+| `/patent:expand` | Any | Systematic idea expansion + portfolio planning |
 | `/patent:check` | 9-10 | USPTO packet check + final checklist |
 | `/patent:forms` | 9 | Generate filled SB/16 cover sheet PDF |
 | `/patent:upload` | 10 | Patent Center filing walkthrough |
@@ -95,6 +101,9 @@ python scripts/fill_sb16.py
 - Maintain a dossier across sessions
 - Write the full provisional specification
 - Red-team the draft with adversarial attack vectors
+- Search for similar patents and build comparison matrices
+- Run a devil's advocate viability analysis (101/102/103/112 + commercial)
+- Generate adjacent patentable ideas for portfolio strategy
 - Generate USPTO-compliant PDFs
 - Track grace period deadlines and flag risks
 
